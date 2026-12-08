@@ -112,6 +112,11 @@ GROUPS = [  # filter tabs
 ]
 LANG = {"tr": ("Türkçe", "Turkish"), "en": ("İngilizce", "English"), "ru": ("Rusça", "Russian")}
 THESIS_KIND = {"0ae8imi4k": "THES_PHD", "ykaq61tdq": "THES_MA", "y7gmz0rwr": "THES_BA"}
+# Yayimlanmis adresler degismez. Ayni baslikli ikinci kayit (or. ozetin
+# ardindan gelen tam metin) eklendiginde ilk kaydin adresi burada sabitlenir.
+SLUG_PIN = {
+    "k2ixj9p6rlrq": "2026-vural-building-sustainable-digital-graphics-ecosystem-integrating-ai",
+}
 TITLE_FIX = {"bmscrh4ba": ("Entreprises", "Enterprises")}
 
 
@@ -348,7 +353,9 @@ def main():
         auth = split_authors(r["yazarlar"])
         k = kind_of(r)
         slug = base_slug(r)
-        if dup[slug] > 1:
+        if r["_id"] in SLUG_PIN:
+            slug = SLUG_PIN[r["_id"]]
+        elif dup[slug] > 1:
             slug += "-" + SUFFIX.get(k, "tez")
         has_pdf = (ROOT / "pdf" / f"{r['_id']}.pdf").exists() and k != "CHAP"
         url = f"{BASE}/{slug}/"
