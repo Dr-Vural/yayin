@@ -565,13 +565,17 @@ def main():
     sm += [f"<url><loc>{it['url']}</loc><lastmod>{TODAY}</lastmod></url>" for it in items]
     sm.append("</urlset>")
     (SITE / "sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
-    (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+    (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /yonetim\nSitemap: {BASE}/sitemap.xml\n")
     (SITE / "_headers").write_text(
         "/*.pdf\n  Content-Type: application/pdf\n  Content-Disposition: inline\n  Cache-Control: public, max-age=86400\n"
         "/*.webp\n  Cache-Control: public, max-age=604800\n"
         "/assets/*\n  Cache-Control: public, max-age=3600\n"
         "/yayinlar.json\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=600\n"
-        "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
+        "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+        "/yonetim*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n")
+    # Yönetim sayfası (erişim kapısı arkasında) ve /admin yönlendirmesi
+    shutil.copytree(ROOT / "yonetim", SITE / "yonetim")
+    (SITE / "_redirects").write_text("/admin    /yonetim  301\n/admin/*  /yonetim  301\n")
     nf = f"""{topbar()}<main id="main" class="wrap notfound"><h1>{bi("Bu adreste bir sayfa yok", "There is no page at this address")}</h1>
 <p>{bi("Adres değişmiş olabilir. Tüm yayınlar ana sayfada listelenir.", "The address may have changed. All publications are listed on the home page.")}</p>
 <p><a class="btn primary" href="/">{bi("Tüm yayınlara dön", "Back to all publications")}</a></p></main>{footer()}"""
