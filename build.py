@@ -114,6 +114,9 @@ LANG = {"tr": ("Türkçe", "Turkish"), "en": ("İngilizce", "English"), "ru": ("
 THESIS_KIND = {"0ae8imi4k": "THES_PHD", "ykaq61tdq": "THES_MA", "y7gmz0rwr": "THES_BA"}
 # Yayimlanmis adresler degismez. Ayni baslikli ikinci kayit (or. ozetin
 # ardindan gelen tam metin) eklendiginde ilk kaydin adresi burada sabitlenir.
+# Kitabın telif kaydı nedeniyle PDF'i yayından kaldırılan kayıtlar (8. Türk Dünyası Turizm Kongresi, 2026)
+PDF_KALDIRILDI = {"6iiop4ow5", "ohxg5o291", "16lnm32fv"}
+
 SLUG_PIN = {
     "k2ixj9p6rlrq": "2026-vural-building-sustainable-digital-graphics-ecosystem-integrating-ai",
 }
@@ -576,7 +579,11 @@ def main():
         "/yonetim*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n")
     # Yönetim sayfası (erişim kapısı arkasında) ve /admin yönlendirmesi
     shutil.copytree(ROOT / "yonetim", SITE / "yonetim")
-    (SITE / "_redirects").write_text("/admin    /yonetim  301\n/admin/*  /yonetim  301\n")
+    # Tam metni telif nedeniyle kaldırılan yayınlar: eski PDF adresi yayın sayfasına gider.
+    # İzin gelip PDF pdf/ klasörüne geri konursa yönlendirme kendiliğinden kalkar.
+    kalkan = "".join(f"/{it['slug']}/{it['slug']}.pdf  /{it['slug']}/  302\n"
+                     for it in items if it["r"]["_id"] in PDF_KALDIRILDI and not it["pdf"])
+    (SITE / "_redirects").write_text("/admin    /yonetim  301\n/admin/*  /yonetim  301\n" + kalkan)
     nf = f"""{topbar()}<main id="main" class="wrap notfound"><h1>{bi("Bu adreste bir sayfa yok", "There is no page at this address")}</h1>
 <p>{bi("Adres değişmiş olabilir. Tüm yayınlar ana sayfada listelenir.", "The address may have changed. All publications are listed on the home page.")}</p>
 <p><a class="btn primary" href="/">{bi("Tüm yayınlara dön", "Back to all publications")}</a></p></main>{footer()}"""
