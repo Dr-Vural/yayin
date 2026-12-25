@@ -408,7 +408,8 @@ def main():
         if r.get("doi"):
             facts.append((("DOI", "DOI"), f'<a href="https://doi.org/{esc(r["doi"])}">{esc(r["doi"])}</a>'))
         if r.get("issn"):
-            facts.append((("ISSN", "ISSN"), esc(r["issn"])))
+            lab = "ISBN" if r["issn"].startswith("978") else "ISSN"
+            facts.append(((lab, lab), esc(r["issn"])))
         facts.append((("Dil", "Language"), bi(lang_tr, lang_en)))
         facts_html = "".join(f"<div><dt>{bi(*a)}</dt><dd>{b}</dd></div>" for a, b in facts)
 
